@@ -1,0 +1,99 @@
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.sln.docstates
+.DS_Store
+
+# Build results
+bin/
+obj/
+dist/
+build/
+
+# .NET
+*.dll
+*.exe
+*.pdb
+*.cache
+*.force
+packages/
+NugetPackages/
+.nuget/
+
+# Entity Framework
+*.db
+*.db-wal
+*.db-shm
+
+# Database files
+*.sqlite
+*.sqlite3
+worldcapitals.db
+
+# Angular
+node_modules/
+dist/
+*.js.map
+*.js
+
+# Package managers
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime
+.angular/
+.env.development.local
+.env.test.local
+.env.production.local
+
+# OS
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Local settings
+appsettings.local.json
+launchSettings.json
+
+# Testing
+coverage/
+.nyc_output/
+
+# Build output
+out/
+publish/
+
+# IDE settings per user (keep only team settings)
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+!.vscode/extensions.json
