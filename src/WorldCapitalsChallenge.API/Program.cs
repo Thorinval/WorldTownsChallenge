@@ -41,7 +41,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins("http://localhost:4200", "http://localhost:4300")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -55,11 +55,16 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("AllowAngular");
 app.UseAuthorization();
 app.MapControllers();
+
+// Redirection de la racine vers Swagger
+app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
 
 // Créer la base de données et appliquer le seed au démarrage
 using (var scope = app.Services.CreateScope())

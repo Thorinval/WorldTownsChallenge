@@ -33,39 +33,41 @@ import {
     MatSnackBarModule
   ],
   template: `
-    <div class="game-container" *ngIf="session; else loading">
-      <!-- Header avec score et progression -->
-      <div class="game-header">
-        <mat-card class="stats-card">
-          <div class="stat">
-            <mat-icon>star</mat-icon>
-            <span class="stat-value">{{ score }}</span>
-            <span class="stat-label">Points</span>
-          </div>
-          <div class="stat">
-            <mat-icon>check_circle</mat-icon>
-            <span class="stat-value">{{ correctAnswers }}/{{ session.totalQuestions }}</span>
-            <span class="stat-label">Bonnes réponses</span>
-          </div>
-          <div class="stat">
-            <mat-icon>timer</mat-icon>
-            <span class="stat-value">{{ formatTime(elapsedTime) }}</span>
-            <span class="stat-label">Temps</span>
-          </div>
-        </mat-card>
-        
-        <mat-progress-bar 
-          mode="determinate" 
-          [value]="(currentQuestionIndex / session.totalQuestions) * 100">
-        </mat-progress-bar>
-      </div>
+    <div class="game-container">
+      <!-- Carte (toujours visible) -->
+      <mat-card class="map-card">
+        <div #mapContainer class="map-container"></div>
+      </mat-card>
       
-      <!-- Zone de jeu principale -->
-      <div class="game-area">
-        <!-- Carte -->
-        <mat-card class="map-card">
-          <div #mapContainer class="map-container"></div>
-        </mat-card>
+      <div *ngIf="session; else loading">
+        <!-- Header avec score et progression -->
+        <div class="game-header">
+          <mat-card class="stats-card">
+            <div class="stat">
+              <mat-icon>star</mat-icon>
+              <span class="stat-value">{{ score }}</span>
+              <span class="stat-label">Points</span>
+            </div>
+            <div class="stat">
+              <mat-icon>check_circle</mat-icon>
+              <span class="stat-value">{{ correctAnswers }}/{{ session.totalQuestions }}</span>
+              <span class="stat-label">Bonnes réponses</span>
+            </div>
+            <div class="stat">
+              <mat-icon>timer</mat-icon>
+              <span class="stat-value">{{ formatTime(elapsedTime) }}</span>
+              <span class="stat-label">Temps</span>
+            </div>
+          </mat-card>
+          
+          <mat-progress-bar 
+            mode="determinate" 
+            [value]="(currentQuestionIndex / session.totalQuestions) * 100">
+          </mat-progress-bar>
+        </div>
+        
+        <!-- Zone de jeu principale -->
+        <div class="game-area">
         
         <!-- Zone de question -->
         <mat-card class="question-card" *ngIf="currentCountry">
@@ -134,6 +136,7 @@ import {
           </mat-card-actions>
         </mat-card>
       </div>
+      </div>
     </div>
     
     <ng-template #loading>
@@ -155,27 +158,41 @@ import {
     
     .stats-card {
       display: flex;
+      flex-direction: row;
       justify-content: space-around;
-      padding: 16px;
+      align-items: center;
+      padding: 12px 24px;
       margin-bottom: 16px;
+      gap: 32px;
     }
     
     .stat {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      gap: 4px;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    
+    .stat mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
     }
     
     .stat-value {
-      font-size: 1.5rem;
+      font-size: 1.25rem;
       font-weight: 600;
       color: #3f51b5;
+      margin-right: 4px;
+      display: inline-block;
     }
     
     .stat-label {
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       color: #666;
+      display: inline-block;
     }
     
     .game-area {
@@ -342,10 +359,17 @@ export class GameComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   
   private initMap(): void {
+    if (!this.mapContainer) {
+      console.warn('Map container not found');
+      return;
+    }
     this.map = L.map(this.mapContainer.nativeElement).setView([20, 0], 2);
     
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors'
+    // Utiliser CartoDB Voyager NoLabels pour masquer les noms de villes
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors © CARTO',
+      subdomains: 'abcd',
+      maxZoom: 20
     }).addTo(this.map);
   }
   
@@ -388,14 +412,17 @@ export class GameComponent implements OnInit, OnDestroy, AfterViewInit {
       duration: 1
     });
     
-    // Ajouter un marqueur
-    const icon = L.divIcon({
-      className: 'country-marker current',
-      iconSize: [20, 20]
-    });
-    
-    this.currentMarker = L.marker([this.currentCountry.latitude, this.currentCountry.longitude], { icon })
-      .addTo(this.map);
+    // En mode débutant, afficher un point pour l'emplacement de la capitale (indice visuel)
+    if (this.session?.difficulty === DifficultyLevel.Beginner) {
+      const icon = L.divIcon({
+        className: 'capital-hint-marker',
+        iconSize: [12, 12],
+        html: '<div style="width: 12px; height: 12px; background-color: #ff9800; border: 2px solid white; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3);"></div>'
+      });
+      
+      this.currentMarker = L.marker([this.currentCountry.latitude, this.currentCountry.longitude], { icon })
+        .addTo(this.map);
+    }
     
     this.questionStartTime = Date.now();
   }

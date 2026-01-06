@@ -47,7 +47,10 @@ export class GameService {
    * Récupère les meilleurs scores
    */
   getHighScores(difficulty?: DifficultyLevel): Observable<HighScore[]> {
-    const params = difficulty ? { difficulty: difficulty.toString() } : {};
+    let params: any = {};
+    if (difficulty) {
+      params = { difficulty: difficulty.toString() };
+    }
     return this.http.get<HighScore[]>(`${this.apiUrl}/highscores`, { params });
   }
 

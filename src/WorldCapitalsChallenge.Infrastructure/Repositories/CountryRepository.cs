@@ -49,10 +49,16 @@ public class CountryRepository : ICountryRepository
 
     public async Task<IEnumerable<Country>> GetRandomCountriesAsync(DifficultyLevel maxDifficulty, int count)
     {
-        return await _context.Countries
+        // Récupère tous les pays éligibles puis les mélange en mémoire
+        var countries = await _context.Countries
             .Where(c => c.DifficultyLevel <= maxDifficulty)
-            .OrderBy(c => Guid.NewGuid()) // Ordre aléatoire
-            .Take(count)
             .ToListAsync();
+        
+        // Mélange aléatoire en mémoire (Fisher-Yates shuffle)
+        var random = new Random();
+        return countries
+            .OrderBy(c => random.Next())
+            .Take(count)
+            .ToList();
     }
 }
